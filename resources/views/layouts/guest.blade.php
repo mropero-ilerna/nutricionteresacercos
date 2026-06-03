@@ -23,7 +23,7 @@
         <div class="mb-6">
             <a href="/" class="flex items-center gap-2">
                 <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center shadow-md">
-                    <span class="text-white font-bold text-xl">RN</span>
+                    <span class="text-white font-bold text-xl">NTC</span>
                 </div>
             </a>
         </div>
@@ -35,7 +35,7 @@
 
         <!-- Footer pequeño -->
         <p class="mt-8 text-center text-xs text-gray-400">
-            &copy; {{ date('Y') }} ReservasNutrición
+            &copy; {{ date('Y') }} NutriciónTeresaCercos
         </p>
     </div>
 

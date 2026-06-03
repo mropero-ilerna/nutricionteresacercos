@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ReservasNutrición - Gestión de Citas</title>
+    <title>NutriciónTeresaCercos - Gestión de Citas</title>
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -21,9 +21,9 @@
                 <!-- Logo -->
                 <div class="flex items-center gap-2">
                     <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center">
-                        <span class="text-white font-bold text-xl">RN</span>
+                        <span class="text-white font-bold text-xl">NTC</span>
                     </div>
-                    <span class="font-bold text-xl text-gray-800">ReservasNutrición</span>
+                    <span class="font-bold text-xl text-gray-800">NutriciónTeresaCercos</span>
                 </div>
 
                 <!-- Solo botón de Login -->
@@ -44,13 +44,13 @@
             <!-- Icono/Logo grande -->
             <div class="mb-8">
                 <div class="w-24 h-24 bg-green-500 rounded-2xl flex items-center justify-center mx-auto shadow-lg mb-6">
-                    <span class="text-white font-bold text-5xl">RN</span>
+                    <span class="text-white font-bold text-5xl">NTC</span>
                 </div>
             </div>
 
             <!-- Título -->
             <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-                Gestión de Citas de Nutrición
+                Gestión de Citas de NutriciónTeresaCercos
             </h1>
 
             <!-- Subtítulo -->
@@ -108,7 +108,7 @@
     <footer class="bg-white border-t border-gray-200 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <div class="text-center text-sm text-gray-500">
-                <p>&copy; {{ date('Y') }} ReservasNutrición. Todos los derechos reservados.</p>
+                <p>&copy; {{ date('Y') }} NutriciónTeresaCercos. Todos los derechos reservados.</p>
             </div>
         </div>
     </footer>

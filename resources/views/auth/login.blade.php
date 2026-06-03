@@ -11,7 +11,7 @@
             Iniciar Sesión
         </h2>
         <p class="mt-2 text-sm text-gray-600">
-            Accede a tu cuenta de ReservasNutrición
+            Accede a tu cuenta de Reservas de NutriciónTeresaCercos
         </p>
     </div>
 

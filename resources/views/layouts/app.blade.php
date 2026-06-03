@@ -125,9 +125,9 @@
                 <!-- Logo -->
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 bg-brand-green rounded flex items-center justify-center flex-shrink-0">
-                        <span class="text-white font-bold">RN</span>
+                        <span class="text-white font-bold">NTC</span>
                     </div>
-                    <span class="font-bold text-xl text-brand-blue hidden sm:block">ReservasNutrición</span>
+                    <span class="font-bold text-xl text-brand-blue hidden sm:block">NutriciónTeresaCercos</span>
                 </div>
 
                 <!-- Hamburguesa (Móvil) -->
@@ -218,7 +218,7 @@
     <!-- Footer -->
     <footer class="bg-white border-t border-gray-200 py-6">
         <div class="max-w-7xl mx-auto px-4 text-center text-sm text-gray-500">
-            <p>&copy; {{ date('Y') }} <span class="font-bold text-brand-blue">ReservasNutrición</span>. Todos los derechos reservados.</p>
+            <p>&copy; {{ date('Y') }} <span class="font-bold text-brand-blue">NutriciónTeresaCercos</span>. Todos los derechos reservados.</p>
             <p class="mt-1 text-xs">Plataforma de gestión interna para profesionales de la salud.</p>
         </div>
     </footer>
