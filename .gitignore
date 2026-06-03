@@ -1,0 +1,43 @@
+# DEPENDENCIAS (No se suben)
+node_modules/
+vendor/
+
+# CONFIGURACIÓN Y CLAVES (Seguridad)
+.env
+.env.*
+!.env.example
+auth.json
+
+# ALMACENAMIENTO Y LOGS
+*.log
+.DS_Store
+storage/*.key
+storage/pail
+storage/logs/*
+!/storage/logs/.gitkeep
+
+# CRÍTICO PARA RAILWAY: Ignorar caché y sesiones del framework
+# Si no pones esto, la web en Railway dará error 500
+/storage/framework/*
+!/storage/framework/.gitkeep
+
+#  ARCHIVOS PÚBLICOS GENERADOS (Vite/Build)
+public/build/
+public/hot
+public/storage/
+
+# IDEs Y SISTEMAS
+.fleet
+.idea
+.nova
+.phpunit.cache
+.vscode
+.zed
+Homestead.json
+Homestead.yaml
+Thumbs.db
+.phpactor.json
+.phpunit.result.cache
+
+# SQLITE (Por si acaso usas base de datos local)
+*.sqlite*

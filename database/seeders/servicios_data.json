@@ -1,0 +1,92 @@
+[
+    {
+        "id": 1,
+        "nombre": "Consulta Nutrición",
+        "tipo": "nutricionista",
+        "descripcion": null,
+        "id_profesional_FK": 1,
+        "created_at": null,
+        "updated_at": null
+    },
+    {
+        "id": 2,
+        "nombre": "Consulta Nutrición",
+        "tipo": "nutricionista",
+        "descripcion": null,
+        "id_profesional_FK": 2,
+        "created_at": null,
+        "updated_at": null
+    },
+    {
+        "id": 3,
+        "nombre": "Consulta Psicología",
+        "tipo": "psicólogo",
+        "descripcion": null,
+        "id_profesional_FK": 3,
+        "created_at": null,
+        "updated_at": null
+    },
+    {
+        "id": 4,
+        "nombre": "Consulta Médica",
+        "tipo": "médico",
+        "descripcion": null,
+        "id_profesional_FK": 4,
+        "created_at": null,
+        "updated_at": null
+    },
+    {
+        "id": 5,
+        "nombre": "Consulta psicología",
+        "tipo": "presencial",
+        "descripcion": null,
+        "id_profesional_FK": null,
+        "created_at": null,
+        "updated_at": null
+    },
+    {
+        "id": 6,
+        "nombre": "Consulta de salud",
+        "tipo": "presencial",
+        "descripcion": null,
+        "id_profesional_FK": null,
+        "created_at": null,
+        "updated_at": null
+    },
+    {
+        "id": 7,
+        "nombre": "Consulta Nutrición",
+        "tipo": "presencial",
+        "descripcion": null,
+        "id_profesional_FK": null,
+        "created_at": null,
+        "updated_at": null
+    },
+    {
+        "id": 8,
+        "nombre": "Consulta Nutrición",
+        "tipo": "presencial",
+        "descripcion": null,
+        "id_profesional_FK": null,
+        "created_at": null,
+        "updated_at": null
+    },
+    {
+        "id": 9,
+        "nombre": "Consulta Nutrición",
+        "tipo": "presencial",
+        "descripcion": null,
+        "id_profesional_FK": 23,
+        "created_at": null,
+        "updated_at": null
+    },
+    {
+        "id": 10,
+        "nombre": "Consulta psicología",
+        "tipo": "presencial",
+        "descripcion": null,
+        "id_profesional_FK": 24,
+        "created_at": null,
+        "updated_at": null
+    }
+]

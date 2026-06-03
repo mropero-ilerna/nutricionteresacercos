@@ -1,0 +1,29 @@
+[
+    {
+        "id": 1,
+        "id_cita_FK": 18,
+        "id_profesional_FK": 1,
+        "contenido": "lokppñkpllibkguvvjhvufnhgvjvhjvghvghvghvghvghvghvghvghvghv",
+        "privada": 0,
+        "created_at": "2026-05-12 08:48:13",
+        "updated_at": "2026-05-12 08:48:13"
+    },
+    {
+        "id": 2,
+        "id_cita_FK": 18,
+        "id_profesional_FK": 23,
+        "contenido": "lol",
+        "privada": 0,
+        "created_at": "2026-05-12 08:48:55",
+        "updated_at": "2026-05-12 08:48:55"
+    },
+    {
+        "id": 3,
+        "id_cita_FK": 14,
+        "id_profesional_FK": 1,
+        "contenido": "hola",
+        "privada": 1,
+        "created_at": "2026-05-14 10:42:22",
+        "updated_at": "2026-05-14 10:42:22"
+    }
+]

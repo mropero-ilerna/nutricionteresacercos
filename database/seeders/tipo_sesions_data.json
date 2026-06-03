@@ -1,0 +1,90 @@
+[
+    {
+        "id": 1,
+        "nombre": "Relación con la comida",
+        "descripcion": "Espacio para entender y transformar cómo te relacionas con la comida, atendiendo emociones, conductas y pensamientos que pueden influir en tus elecciones alimentarias.",
+        "area": "conjunta",
+        "duracion_minutos": 60,
+        "precio": null,
+        "activa": 1,
+        "created_at": "2026-05-11 08:49:27",
+        "updated_at": "2026-05-11 08:49:27"
+    },
+    {
+        "id": 2,
+        "nombre": "Alimentación emocional",
+        "descripcion": "Sesión conjunta (psicóloga + nutricionista) para trabajar ansiedad, estrés y su influencia en hábitos alimentarios. Duración: 40 min. Frecuencia: 2 consultas\/mes.",
+        "area": "conjunta",
+        "duracion_minutos": 40,
+        "precio": null,
+        "activa": 1,
+        "created_at": "2026-05-11 08:49:27",
+        "updated_at": "2026-05-11 08:49:27"
+    },
+    {
+        "id": 3,
+        "nombre": "Alergias e intolerancias, SIBO",
+        "descripcion": "Evaluación y manejo nutricional de alergias, intolerancias y sobrecrecimiento bacteriano.",
+        "area": "nutricion",
+        "duracion_minutos": 40,
+        "precio": null,
+        "activa": 1,
+        "created_at": "2026-05-11 08:49:27",
+        "updated_at": "2026-05-11 08:49:27"
+    },
+    {
+        "id": 4,
+        "nombre": "Nutrición deportiva",
+        "descripcion": "Planificación nutricional para optimizar rendimiento deportivo y recuperación.",
+        "area": "nutricion",
+        "duracion_minutos": 40,
+        "precio": null,
+        "activa": 1,
+        "created_at": "2026-05-11 08:49:27",
+        "updated_at": "2026-05-11 08:49:27"
+    },
+    {
+        "id": 5,
+        "nombre": "Pérdida de peso",
+        "descripcion": "Acompañamiento personalizado para alcanzar objetivos de peso de forma saludable.",
+        "area": "nutricion",
+        "duracion_minutos": 40,
+        "precio": null,
+        "activa": 1,
+        "created_at": "2026-05-11 08:49:27",
+        "updated_at": "2026-05-11 08:49:27"
+    },
+    {
+        "id": 6,
+        "nombre": "Sesiones familiares",
+        "descripcion": "Orientación nutricional para familias, incluyendo educación alimentaria infantil.",
+        "area": "nutricion",
+        "duracion_minutos": 40,
+        "precio": null,
+        "activa": 1,
+        "created_at": "2026-05-11 08:49:27",
+        "updated_at": "2026-05-11 08:49:27"
+    },
+    {
+        "id": 7,
+        "nombre": "Nutrición clínica y patologías",
+        "descripcion": "Manejo nutricional de condiciones médicas: diabetes, hipertensión, enfermedades digestivas, etc.",
+        "area": "nutricion",
+        "duracion_minutos": 40,
+        "precio": null,
+        "activa": 1,
+        "created_at": "2026-05-11 08:49:27",
+        "updated_at": "2026-05-11 08:49:27"
+    },
+    {
+        "id": 8,
+        "nombre": "Psicología clínica",
+        "descripcion": "Atención psicológica individual para manejo de emociones, ansiedad, depresión y bienestar mental.",
+        "area": "psicologia",
+        "duracion_minutos": 50,
+        "precio": null,
+        "activa": 1,
+        "created_at": "2026-05-11 08:49:28",
+        "updated_at": "2026-05-11 08:49:28"
+    }
+]
