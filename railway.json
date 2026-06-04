@@ -8,15 +8,20 @@
           "cmds": [
             "composer install --no-dev --optimize-autoloader",
             "npm install",
-            "npm run build",
-            "mkdir -p storage/framework/views storage/framework/cache storage/framework/sessions storage/logs",
-            "chmod -R 775 storage"
+            "npm run build"
+          ]
+        },
+        "setup": {
+          "cmds": [
+            "mkdir -p storage/framework/views storage/framework/cache storage/framework/sessions storage/logs bootstrap/cache",
+            "touch storage/framework/views/.gitkeep storage/framework/cache/.gitkeep storage/framework/sessions/.gitkeep storage/logs/.gitkeep bootstrap/cache/.gitkeep",
+            "chmod -R 775 storage bootstrap/cache"
           ]
         }
       }
     }
   },
   "deploy": {
-    "startCommand": "php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan serve --host=0.0.0.0 --port=$PORT"
+    "startCommand": "mkdir -p storage/framework/views storage/framework/cache storage/framework/sessions storage/logs bootstrap/cache && chmod -R 775 storage bootstrap/cache && php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan serve --host=0.0.0.0 --port=$PORT"
   }
 }
