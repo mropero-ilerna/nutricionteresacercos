@@ -358,7 +358,55 @@
                 })
                 .catch(err => { console.error('Error cargando horarios:', err); alert('Error al cargar los horarios'); });
         }
-        document.getElementById('modal-horario')?.addEventListener('click', function(e) { if (e.target === this) cerrarModalHorario(); });
+        document.getElementById('form-horario')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData.entries());
+    
+    // Procesar horarios
+    const horariosData = {};
+    diasSemana.forEach(dia => {
+        if (data[`horarios[${dia}][hora_inicio]`] || data[`horarios[${dia}][hora_fin]`]) {
+            horariosData[dia] = {
+                hora_inicio: data[`horarios[${dia}][hora_inicio]`] || null,
+                hora_fin: data[`horarios[${dia}][hora_fin]`] || null,
+                activo: data[`horarios[${dia}][activo]`] ? true : false
+            };
+        }
+    });
+    
+    const profesionalId = document.getElementById('horario-profesional-id').value;
+    
+    fetch(`/admin/horarios/${profesionalId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+        },
+        body: JSON.stringify({
+            id_profesional_FK: profesionalId,
+            horarios: horariosData
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.success);
+            cerrarModalHorario();
+            location.reload(); // Recargar para ver los cambios
+        } else {
+            alert('Error: ' + (data.message || 'No se pudo guardar el horario'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al guardar los horarios');
+    });
+});
+
+document.getElementById('modal-horario')?.addEventListener('click', function(e) { if (e.target === this) cerrarModalHorario(); });
+        
     </script>
 </body>
 </html>
