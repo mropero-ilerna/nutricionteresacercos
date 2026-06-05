@@ -56,6 +56,6 @@ class HorarioController extends Controller
             }
         }
 
-        return back()->with('success', '✅ Horario guardado correctamente.');
+        return response()->json(['success' => '✅ Horario guardado correctamente.']);
     }
 }
