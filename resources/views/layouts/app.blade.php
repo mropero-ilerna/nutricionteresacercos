@@ -361,28 +361,35 @@
         document.getElementById('form-horario')?.addEventListener('submit', function(e) {
     e.preventDefault();
     
-    const formData = new FormData(this);
-    const data = Object.fromEntries(formData.entries());
-    
-    // Procesar horarios
+    const profesionalId = document.getElementById('horario-profesional-id').value;
     const horariosData = {};
+    
+    // Capturar datos directamente de los inputs
     diasSemana.forEach(dia => {
-        if (data[`horarios[${dia}][hora_inicio]`] || data[`horarios[${dia}][hora_fin]`]) {
+        const horaInicioInput = document.querySelector(`input[name="horarios[${dia}][hora_inicio]"]`);
+        const horaFinInput = document.querySelector(`input[name="horarios[${dia}][hora_fin]"]`);
+        const activoInput = document.querySelector(`input[name="horarios[${dia}][activo]"]`);
+        
+        const horaInicio = horaInicioInput ? horaInicioInput.value : null;
+        const horaFin = horaFinInput ? horaFinInput.value : null;
+        const activo = activoInput ? activoInput.checked : false;
+        
+        // Solo añadir si hay al menos una hora
+        if (horaInicio || horaFin) {
             horariosData[dia] = {
-                hora_inicio: data[`horarios[${dia}][hora_inicio]`] || null,
-                hora_fin: data[`horarios[${dia}][hora_fin]`] || null,
-                activo: data[`horarios[${dia}][activo]`] ? true : false
+                hora_inicio: horaInicio || null,
+                hora_fin: horaFin || null,
+                activo: activo ? 1 : 0
             };
         }
     });
     
-    const profesionalId = document.getElementById('horario-profesional-id').value;
-    
-    fetch(`/admin/horarios/${profesionalId}`, {
+    fetch(`/admin/horarios`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            'Accept': 'application/json'
         },
         body: JSON.stringify({
             id_profesional_FK: profesionalId,
@@ -392,11 +399,11 @@
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            alert(data.success);
+            alert('✅ ' + data.success);
             cerrarModalHorario();
-            location.reload(); // Recargar para ver los cambios
+            location.reload();
         } else {
-            alert('Error: ' + (data.message || 'No se pudo guardar el horario'));
+            alert('Error: ' + (data.message || 'No se pudo guardar'));
         }
     })
     .catch(error => {
