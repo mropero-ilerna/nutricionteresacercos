@@ -155,7 +155,13 @@ document.getElementById('form-tipo')?.addEventListener('submit', function(e) {
     
     const form = this;
     const method = document.getElementById('method-field').value || 'POST';
-    const url = form.action;
+    
+    // ✅ USAR URL RELATIVA en lugar de form.action
+    let url = form.action;
+    // Extraer solo la ruta relativa si es URL absoluta
+    if (url.includes('railway.app')) {
+        url = url.replace('https://nutricionteresacercos-production.up.railway.app', '');
+    }
     
     const formData = new FormData(form);
     const data = Object.fromEntries(formData.entries());
@@ -179,7 +185,14 @@ document.getElementById('form-tipo')?.addEventListener('submit', function(e) {
     .then(response => {
         console.log('📥 Status:', response.status);
         if (!response.ok) {
-            return response.json().then(err => { throw err; });
+            return response.text().then(text => {
+                console.error('❌ Error del servidor:', text);
+                try {
+                    return JSON.parse(text);
+                } catch {
+                    throw new Error('Error ' + response.status + ': ' + text.substring(0, 100));
+                }
+            });
         }
         return response.json();
     })
