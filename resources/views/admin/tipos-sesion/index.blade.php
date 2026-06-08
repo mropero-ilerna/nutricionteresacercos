@@ -119,7 +119,7 @@ function abrirModalNuevo() {
     document.getElementById('form-tipo').action = "{{ route('admin.tipos-sesion.store') }}";
     document.getElementById('method-field').value = '';
     document.getElementById('nombre').value = '';
-    document.getElementById('area').value = '';  // ✅ Resetear área
+    document.getElementById('area').value = '';
     document.getElementById('duracion').value = '';
     document.getElementById('descripcion').value = '';
     document.getElementById('activa').checked = true;
@@ -132,7 +132,7 @@ function abrirModalEditar(tipo) {
     document.getElementById('form-tipo').action = "/admin/tipos-sesion/" + tipo.id;
     document.getElementById('method-field').value = 'PUT';
     document.getElementById('nombre').value = tipo.nombre;
-    document.getElementById('area').value = tipo.area;  // ✅ Asignar área
+    document.getElementById('area').value = tipo.area;
     document.getElementById('duracion').value = tipo.duracion_minutos;
     document.getElementById('descripcion').value = tipo.descripcion || '';
     document.getElementById('activa').checked = tipo.activa;
@@ -147,6 +147,69 @@ function cerrarModal() {
 
 document.getElementById('modal-tipo')?.addEventListener('click', function(e) {
     if (e.target === this) cerrarModal();
+});
+
+// ✅ INTERCEPTAR ENVÍO DEL FORMULARIO
+document.getElementById('form-tipo')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const form = this;
+    const method = document.getElementById('method-field').value || 'POST';
+    const url = form.action;
+    
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+    
+    // Si el checkbox no está marcado, enviar false
+    data.activa = document.getElementById('activa').checked ? 1 : 0;
+    
+    console.log('📤 Enviando tipo de sesión:', data);
+    console.log('📍 URL:', url, 'Método:', method);
+    
+    fetch(url, {
+        method: method,
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => {
+        console.log('📥 Status:', response.status);
+        if (!response.ok) {
+            return response.json().then(err => { throw err; });
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('✅ Respuesta:', data);
+        
+        // Mostrar notificación
+        const notificacion = document.createElement('div');
+        notificacion.className = 'fixed top-20 left-1/2 transform -translate-x-1/2 z-50 bg-green-100 border-2 border-green-400 text-green-700 px-6 py-3 rounded-lg shadow-lg';
+        notificacion.textContent = '✅ ' + (data.message || 'Tipo de sesión guardado');
+        document.body.appendChild(notificacion);
+        
+        setTimeout(() => {
+            notificacion.remove();
+            location.reload();
+        }, 1500);
+    })
+    .catch(error => {
+        console.error('❌ Error:', error);
+        
+        // Mostrar errores de validación si existen
+        let mensajeError = 'Error al guardar';
+        if (error.errors) {
+            mensajeError = Object.values(error.errors).flat().join(', ');
+        } else if (error.message) {
+            mensajeError = error.message;
+        }
+        
+        alert('❌ ' + mensajeError);
+    });
 });
 </script>
 @endsection
