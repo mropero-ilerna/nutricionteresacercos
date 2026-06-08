@@ -365,7 +365,8 @@ document.getElementById('form-nueva-nota')?.addEventListener('submit', function(
     
     console.log('📤 Guardando nota...', { citaId, contenido, privada });
     
-    fetch('{{ route("notas.store") }}', {
+    // ✅ USAR URL RELATIVA en lugar de route()
+    fetch('/notas', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -381,7 +382,10 @@ document.getElementById('form-nueva-nota')?.addEventListener('submit', function(
     .then(response => {
         console.log('📥 Status:', response.status);
         if (!response.ok) {
-            return response.json().then(err => { throw err; });
+            return response.text().then(text => {
+                console.error('❌ Error del servidor:', text);
+                throw new Error('Error ' + response.status);
+            });
         }
         return response.json();
     })
@@ -407,7 +411,7 @@ document.getElementById('form-nueva-nota')?.addEventListener('submit', function(
     })
     .catch(error => {
         console.error('❌ Error:', error);
-        alert('❌ Error al guardar la nota: ' + (error.message || 'Error desconocido'));
+        alert('❌ Error al guardar la nota: ' + error.message);
     });
 });
 </script>
