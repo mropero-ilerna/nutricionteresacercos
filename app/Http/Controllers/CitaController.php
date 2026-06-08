@@ -117,125 +117,167 @@ class CitaController extends Controller
     |--------------------------------------------------------------------------
     */
     public function store(Request $request)
-    {
-        $user = Auth::user();
+{
+    $user = Auth::user();
 
-        if (!($user->is_admin || $user->puede_gestionar)) {
-            abort(403);
+    if (!($user->is_admin || $user->puede_gestionar)) {
+        abort(403);
+    }
+
+    Log::info('📝 INICIO CREACIÓN CITA - Datos:', $request->all());
+
+    try {
+        // ✅ VALIDACIÓN
+        $validated = $request->validate([
+            'email_usuario' => 'required|email',
+            'id_profesional_FK' => 'required|exists:users,id',
+            'id_tipo_sesion_FK' => 'required|exists:tipo_sesions,id',
+            'fecha' => 'required|date',
+            'hora' => 'required',
+            'tipo' => 'required|in:online,presencial',
+            'telefono' => 'nullable|digits:9',
+        ], [
+            'id_profesional_FK.exists' => 'El profesional seleccionado no existe',
+            'id_tipo_sesion_FK.exists' => 'El tipo de sesión no existe',
+            'hora.required' => 'Por favor, selecciona una hora disponible',
+        ]);
+
+        Log::info('✅ Validación pasada');
+
+        // 🔒 REGLA 24h
+        $fechaCita = Carbon::parse($request->fecha . ' ' . $request->hora);
+        if ($fechaCita->lt(now()->addHours(24))) {
+            Log::warning('⚠️ Cita rechazada por regla 24h');
+            
+            // Si es AJAX, devolver JSON
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Las nuevas citas deben reservarse con al menos 24 horas de antelación.'
+                ], 422);
+            }
+            
+            return back()->with('error', 'Las nuevas citas deben reservarse con al menos 24 horas de antelación.');
         }
 
-        Log::info('📝 INICIO CREACIÓN CITA - Datos:', $request->all());
+        // 👤 BUSCAR/CREAR USUARIO
+        $email = trim($request->email_usuario);
+        $usuario = User::where('email', $email)->first();
 
-        try {
-            // ✅ VALIDACIÓN - Usar campo 'hora' directamente
-            $validated = $request->validate([
-                'email_usuario' => 'required|email',
-                'id_profesional_FK' => 'required|exists:users,id',
-                'id_tipo_sesion_FK' => 'required|exists:tipo_sesions,id',
-                'fecha' => 'required|date',
-                'hora' => 'required',  // ← CAMBIO: hora en lugar de hora_hidden
-                'tipo' => 'required|in:online,presencial',
-                'telefono' => 'nullable|digits:9',
-            ], [
-                'id_profesional_FK.exists' => 'El profesional seleccionado no existe',
-                'id_tipo_sesion_FK.exists' => 'El tipo de sesión no existe',
-                'hora.required' => 'Por favor, selecciona una hora disponible',
+        if (!$usuario) {
+            Log::info('🆕 Creando nuevo usuario: ' . $email);
+            $passwordPlano = Str::random(10);
+
+            $usuario = User::create([
+                'nombre' => $request->nombre ?? 'Paciente',
+                'apellidos' => $request->apellidos ?? 'Nuevo',
+                'email' => $email,
+                'telefono' => $request->telefono ?? null,
+                'password' => Hash::make($passwordPlano),
+                'rol' => 'paciente',
+                'force_password_change' => true,
             ]);
 
-            Log::info('✅ Validación pasada');
+            Log::info('✅ Usuario creado con ID: ' . $usuario->id);
+        } else {
+            Log::info('👤 Usuario existente ID: ' . $usuario->id);
+        }
 
-            // 🔒 REGLA 24h
-            $fechaCita = Carbon::parse($request->fecha . ' ' . $request->hora);
-            if ($fechaCita->lt(now()->addHours(24))) {
-                Log::warning('⚠️ Cita rechazada por regla 24h');
-                return back()->with('error', 'Las nuevas citas deben reservarse con al menos 24 horas de antelación.');
+        // 👨‍⚕️ PROFESIONAL Y SERVICIO
+        $profesional = User::findOrFail($request->id_profesional_FK);
+        Log::info('👨‍⚕️ Profesional: ' . $profesional->nombre . ' (ID: ' . $profesional->id . ')');
+
+        $servicio = Servicio::where('id_profesional_FK', $profesional->id)->first();
+
+        if (!$servicio) {
+            Log::error('❌ Profesional sin servicio: ID ' . $profesional->id);
+            
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Este profesional no tiene servicio asignado'
+                ], 422);
             }
+            
+            return back()->with('error', 'Este profesional no tiene servicio asignado');
+        }
 
-            // 👤 BUSCAR/CREAR USUARIO
-            $email = trim($request->email_usuario);
-            $usuario = User::where('email', $email)->first();
+        Log::info('🏥 Servicio encontrado: ' . $servicio->nombre . ' (ID: ' . $servicio->id . ')');
 
-            if (!$usuario) {
-                Log::info('🆕 Creando nuevo usuario: ' . $email);
-                $passwordPlano = Str::random(10);
+        // 📅 CREAR CITA
+        $inicio = Carbon::parse($request->fecha . ' ' . $request->hora);
+        $fechaParaDB = $inicio->format('Y-m-d H:i:s');
 
-                $usuario = User::create([
-                    'nombre' => $request->nombre ?? 'Paciente',
-                    'apellidos' => $request->apellidos ?? 'Nuevo',
-                    'email' => $email,
-                    'telefono' => $request->telefono ?? null,
-                    'password' => Hash::make($passwordPlano),
-                    'rol' => 'paciente',
-                    'force_password_change' => true,
-                ]);
+        Log::info('💾 Creando cita...', [
+            'id_usuario_FK' => $usuario->id,
+            'id_profesional_FK' => $profesional->id,
+            'id_servicio_FK' => $servicio->id,
+            'id_tipo_sesion_FK' => $request->id_tipo_sesion_FK,
+            'fecha' => $fechaParaDB,
+            'tipo' => $request->tipo,
+        ]);
 
-                Log::info('✅ Usuario creado con ID: ' . $usuario->id);
-            } else {
-                Log::info('👤 Usuario existente ID: ' . $usuario->id);
-            }
-
-            // 👨‍⚕️ PROFESIONAL Y SERVICIO
-            $profesional = User::findOrFail($request->id_profesional_FK);
-            Log::info('👨‍⚕️ Profesional: ' . $profesional->nombre . ' (ID: ' . $profesional->id . ')');
-
-            $servicio = Servicio::where('id_profesional_FK', $profesional->id)->first();
-
-            if (!$servicio) {
-                Log::error('❌ Profesional sin servicio: ID ' . $profesional->id);
-                return back()->with('error', 'Este profesional no tiene servicio asignado');
-            }
-
-            Log::info('🏥 Servicio encontrado: ' . $servicio->nombre . ' (ID: ' . $servicio->id . ')');
-
-            // 📅 CREAR CITA
-            $inicio = Carbon::parse($request->fecha . ' ' . $request->hora);
-            $fechaParaDB = $inicio->format('Y-m-d H:i:s');
-
-            Log::info('💾 Creando cita...', [
+        $cita = DB::transaction(function () use ($usuario, $profesional, $servicio, $request, $fechaParaDB) {
+            return Cita::create([
                 'id_usuario_FK' => $usuario->id,
                 'id_profesional_FK' => $profesional->id,
                 'id_servicio_FK' => $servicio->id,
                 'id_tipo_sesion_FK' => $request->id_tipo_sesion_FK,
                 'fecha' => $fechaParaDB,
                 'tipo' => $request->tipo,
+                'estado' => 'pendiente',
             ]);
+        });
 
-            $cita = DB::transaction(function () use ($usuario, $profesional, $servicio, $request, $fechaParaDB) {
-                return Cita::create([
-                    'id_usuario_FK' => $usuario->id,
-                    'id_profesional_FK' => $profesional->id,
-                    'id_servicio_FK' => $servicio->id,
-                    'id_tipo_sesion_FK' => $request->id_tipo_sesion_FK,
-                    'fecha' => $fechaParaDB,
-                    'tipo' => $request->tipo,
-                    'estado' => 'pendiente',
-                ]);
-            });
+        Log::info('✅ CITA CREADA CON ÉXITO - ID: ' . $cita->id);
 
-            Log::info('✅ CITA CREADA CON ÉXITO - ID: ' . $cita->id);
-
-            return redirect()
-                ->route('citas.index')
-                ->with('success', 'Cita creada correctamente.');
-
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            Log::error('❌ Error de validación:', $e->errors());
-            return back()
-                ->withErrors($e->errors())
-                ->withInput();
-                
-        } catch (\Exception $e) {
-            Log::error('❌ ERROR AL CREAR CITA: ' . $e->getMessage(), [
-                'trace' => $e->getTraceAsString(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
+        // Si es AJAX, devolver JSON
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Cita creada correctamente.',
+                'cita' => $cita
             ]);
-            
-            return back()
-                ->with('error', 'Error al crear la cita: ' . $e->getMessage())
-                ->withInput();
         }
+
+        return redirect()
+            ->route('citas.index')
+            ->with('success', 'Cita creada correctamente.');
+
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        Log::error('❌ Error de validación:', $e->errors());
+        
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error de validación',
+                'errors' => $e->errors()
+            ], 422);
+        }
+        
+        return back()
+            ->withErrors($e->errors())
+            ->withInput();
+                
+    } catch (\Exception $e) {
+        Log::error('❌ ERROR AL CREAR CITA: ' . $e->getMessage(), [
+            'trace' => $e->getTraceAsString(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine(),
+        ]);
+        
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al crear la cita: ' . $e->getMessage()
+            ], 500);
+        }
+        
+        return back()
+            ->with('error', 'Error al crear la cita: ' . $e->getMessage())
+            ->withInput();
     }
+}
 
     /*
     |--------------------------------------------------------------------------

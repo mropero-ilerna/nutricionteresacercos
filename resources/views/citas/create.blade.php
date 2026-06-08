@@ -365,21 +365,15 @@ function initCalendar() {
     });
 }
 
-/* ✅ PREPARAR Y ENVIAR */
+/* ✅ PREPARAR Y ENVIAR CON AJAX */
 function prepararYEnviar(e) {
+    e.preventDefault();
+    
     const horaSelect = document.getElementById('hora');
     const fechaHidden = document.getElementById('fecha_hidden');
+    const form = document.getElementById('form-cita');
     
     console.log('🚀 Preparando envío...');
-    console.log('  hora.value:', horaSelect?.value);
-    console.log('  hora.disabled:', horaSelect?.disabled);
-    console.log('  fecha:', fechaHidden?.value);
-    
-    // ✅ HABILITAR el select ANTES de enviar (necesario aunque use form="")
-    if (horaSelect) {
-        horaSelect.disabled = false;
-        console.log('  ✅ hora habilitado forzosamente');
-    }
     
     // Validar
     if (!fechaHidden?.value) {
@@ -392,8 +386,53 @@ function prepararYEnviar(e) {
         return false;
     }
     
-    console.log('✅ Enviando formulario...');
-    return true;
+    // Habilitar el select
+    horaSelect.disabled = false;
+    
+    // Recoger datos del formulario
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+    
+    console.log('📤 Enviando datos:', data);
+    
+    // Enviar por AJAX
+    fetch('{{ route("citas.store") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => {
+        console.log('📥 Status:', response.status);
+        if (!response.ok) {
+            return response.json().then(err => { throw err; });
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('✅ Respuesta:', data);
+        
+        // Mostrar notificación
+        const notificacion = document.createElement('div');
+        notificacion.className = 'fixed top-20 left-1/2 transform -translate-x-1/2 z-50 bg-green-100 border-2 border-green-400 text-green-700 px-6 py-3 rounded-lg shadow-lg flex items-center gap-2';
+        notificacion.innerHTML = '<span>✅</span><span class="font-semibold">' + (data.message || 'Cita creada correctamente') + '</span>';
+        document.body.appendChild(notificacion);
+        
+        // Redirigir después de 1.5 segundos
+        setTimeout(() => {
+            window.location.href = '{{ route("citas.index") }}';
+        }, 1500);
+    })
+    .catch(error => {
+        console.error('❌ Error:', error);
+        alert('❌ Error: ' + (error.message || 'No se pudo crear la cita'));
+    });
+    
+    return false;
 }
 
 /* ✅ CONFIGURAR LISTENER DE HORA */

@@ -211,6 +211,13 @@
             @if(session('error'))
                 <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-4 text-center">{{ session('error') }}</div>
             @endif
+            {{-- ✅ NOTIFICACIÓN DINÁMICA --}}
+        <div id="notificacion-dinamica" class="hidden fixed top-20 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300">
+            <div class="bg-green-100 border-2 border-green-400 text-green-700 px-6 py-3 rounded-lg shadow-lg flex items-center gap-2">
+                <span class="text-xl">✅</span>
+                <span id="notificacion-texto" class="font-semibold"></span>
+            </div>
+        </div>
             @yield('content')
         </div>
     </main>
@@ -432,15 +439,40 @@ if (formHorario) {
             }
         })
         .then(data => {
-            console.log('✅ Respuesta JSON:', data);
-            if (data.success) {
-                alert('✅ ' + (data.success || data.message || 'Horario guardado'));
-                cerrarModalHorario();
-                location.reload();
-            } else {
-                alert('❌ Error: ' + (data.message || 'No se pudo guardar'));
-            }
-        })
+    console.log('✅ Respuesta JSON:', data);
+    if (data.success) {
+        // ✅ Mostrar notificación en la página
+        const notificacion = document.getElementById('notificacion-dinamica');
+        const notificacionTexto = document.getElementById('notificacion-texto');
+        
+        notificacionTexto.textContent = data.success || data.message || 'Horario guardado correctamente';
+        notificacion.classList.remove('hidden');
+        
+        // Cerrar modal y recargar después de 1.5 segundos
+        setTimeout(() => {
+            cerrarModalHorario();
+            location.reload();
+        }, 1500);
+        
+        // Ocultar notificación después de 3 segundos
+        setTimeout(() => {
+            notificacion.classList.add('hidden');
+        }, 3000);
+    } else {
+        // Mostrar error en la notificación
+        const notificacion = document.getElementById('notificacion-dinamica');
+        const notificacionTexto = document.getElementById('notificacion-texto');
+        
+        notificacion.querySelector('div').className = 'bg-red-100 border-2 border-red-400 text-red-700 px-6 py-3 rounded-lg shadow-lg flex items-center gap-2';
+        notificacion.querySelector('span:first-child').textContent = '❌';
+        notificacionTexto.textContent = data.message || 'No se pudo guardar';
+        notificacion.classList.remove('hidden');
+        
+        setTimeout(() => {
+            notificacion.classList.add('hidden');
+        }, 3000);
+    }
+})
         .catch(error => {
             console.error('❌ Error completo:', error);
             alert('❌ Error al guardar: ' + error.message);
