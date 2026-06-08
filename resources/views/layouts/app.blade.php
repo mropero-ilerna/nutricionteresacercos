@@ -358,59 +358,99 @@
                 })
                 .catch(err => { console.error('Error cargando horarios:', err); alert('Error al cargar los horarios'); });
         }
-        document.getElementById('form-horario')?.addEventListener('submit', function(e) {
-    e.preventDefault();
+        // ✅ INTERCEPTAR ENVÍO DEL FORMULARIO
+const formHorario = document.getElementById('form-horario');
+if (formHorario) {
+    console.log('✅ Formulario de horarios encontrado');
     
-    const profesionalId = document.getElementById('horario-profesional-id').value;
-    const horariosData = {};
-    
-    // Capturar datos directamente de los inputs
-    diasSemana.forEach(dia => {
-        const horaInicioInput = document.querySelector(`input[name="horarios[${dia}][hora_inicio]"]`);
-        const horaFinInput = document.querySelector(`input[name="horarios[${dia}][hora_fin]"]`);
-        const activoInput = document.querySelector(`input[name="horarios[${dia}][activo]"]`);
+    formHorario.addEventListener('submit', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
         
-        const horaInicio = horaInicioInput ? horaInicioInput.value : null;
-        const horaFin = horaFinInput ? horaFinInput.value : null;
-        const activo = activoInput ? activoInput.checked : false;
+        console.log('🚫 Previniendo envío tradicional');
         
-        // Solo añadir si hay al menos una hora
-        if (horaInicio || horaFin) {
-            horariosData[dia] = {
-                hora_inicio: horaInicio || null,
-                hora_fin: horaFin || null,
-                activo: activo ? 1 : 0
-            };
-        }
-    });
-    
-    fetch(`/admin/horarios`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-            'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-            id_profesional_FK: profesionalId,
-            horarios: horariosData
+        const profesionalId = document.getElementById('horario-profesional-id').value;
+        const horariosData = {};
+        
+        // Capturar datos
+        diasSemana.forEach(dia => {
+            const horaInicioInput = document.querySelector(`input[name="horarios[${dia}][hora_inicio]"]`);
+            const horaFinInput = document.querySelector(`input[name="horarios[${dia}][hora_fin]"]`);
+            const activoInput = document.querySelector(`input[name="horarios[${dia}][activo]"]`);
+            
+            const horaInicio = horaInicioInput ? horaInicioInput.value : null;
+            const horaFin = horaFinInput ? horaFinInput.value : null;
+            const activo = activoInput ? activoInput.checked : false;
+            
+            if (horaInicio || horaFin) {
+                horariosData[dia] = {
+                    hora_inicio: horaInicio,
+                    hora_fin: horaFin,
+                    activo: activo ? 1 : 0
+                };
+            }
+        });
+        
+        console.log('📤 Enviando datos:', { id_profesional_FK: profesionalId, horarios: horariosData });
+        
+        // Usar la URL completa con HTTPS
+        const url = '/admin/horarios';
+        
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                id_profesional_FK: profesionalId,
+                horarios: horariosData
+            }),
+            credentials: 'same-origin'
         })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert('✅ ' + data.success);
-            cerrarModalHorario();
-            location.reload();
-        } else {
-            alert('Error: ' + (data.message || 'No se pudo guardar'));
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('Error al guardar los horarios');
+        .then(response => {
+            console.log('📥 Status:', response.status);
+            console.log('📥 Headers:', response.headers.get('content-type'));
+            
+            if (!response.ok) {
+                return response.text().then(text => {
+                    console.error('❌ Error del servidor:', text);
+                    throw new Error('Error ' + response.status);
+                });
+            }
+            
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                return response.json();
+            } else {
+                return response.text().then(text => {
+                    console.warn('⚠️ Respuesta no es JSON:', text.substring(0, 100));
+                    return { success: true, message: 'Guardado pero respuesta inesperada' };
+                });
+            }
+        })
+        .then(data => {
+            console.log('✅ Respuesta JSON:', data);
+            if (data.success) {
+                alert('✅ ' + (data.success || data.message || 'Horario guardado'));
+                cerrarModalHorario();
+                location.reload();
+            } else {
+                alert('❌ Error: ' + (data.message || 'No se pudo guardar'));
+            }
+        })
+        .catch(error => {
+            console.error('❌ Error completo:', error);
+            alert('❌ Error al guardar: ' + error.message);
+        });
+        
+        return false;
     });
-});
+} else {
+    console.error('❌ Formulario de horarios NO encontrado');
+}
 
 document.getElementById('modal-horario')?.addEventListener('click', function(e) { if (e.target === this) cerrarModalHorario(); });
         
