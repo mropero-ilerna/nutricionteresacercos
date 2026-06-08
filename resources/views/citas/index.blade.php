@@ -250,32 +250,32 @@
             </div>
             
             {{-- Formulario para añadir nota --}}
-            @if(Auth::user()->rol !== 'paciente')
-            <form action="{{ route('notas.store') }}" method="POST" class="border-t pt-4">
-                @csrf
-                <input type="hidden" name="id_cita_FK" id="nota-cita-id">
-                
-                <textarea name="contenido" rows="3" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-brand-green focus:border-brand-green" placeholder="Escribe una nota para el equipo..."></textarea>
-                
-                {{-- Checkbox "Nota privada" con layout mejorado --}}
-                <div class="mt-3">
-                    <label class="flex items-start gap-3 cursor-pointer p-2 rounded-lg hover:bg-gray-50 transition">
-                        <input type="checkbox" name="privada" value="1" class="mt-1 w-4 h-4 text-brand-green border-gray-300 rounded focus:ring-brand-green">
-                        <div>
-                            <span class="text-sm font-medium text-gray-700">Nota privada</span>
-                            <p class="text-xs text-gray-500">Solo visible para ti</p>
-                        </div>
-                    </label>
-                </div>
-                
-                {{-- Botón guardar alineado a la derecha --}}
-                <div class="flex justify-end mt-4">
-                    <button type="submit" class="btn-primary px-6 py-2 text-sm">
-                        Guardar nota
-                    </button>
-                </div>
-            </form>
-            @endif
+@if(Auth::user()->rol !== 'paciente')
+<form id="form-nueva-nota" class="border-t pt-4">
+    @csrf
+    <input type="hidden" name="id_cita_FK" id="nota-cita-id">
+    
+    <textarea name="contenido" id="nota-contenido" rows="3" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-brand-green focus:border-brand-green" placeholder="Escribe una nota para el equipo..."></textarea>
+    
+    {{-- Checkbox "Nota privada" --}}
+    <div class="mt-3">
+        <label class="flex items-start gap-3 cursor-pointer p-2 rounded-lg hover:bg-gray-50 transition">
+            <input type="checkbox" name="privada" id="nota-privada" value="1" class="mt-1 w-4 h-4 text-brand-green border-gray-300 rounded focus:ring-brand-green">
+            <div>
+                <span class="text-sm font-medium text-gray-700">Nota privada</span>
+                <p class="text-xs text-gray-500">Solo visible para ti</p>
+            </div>
+        </label>
+    </div>
+    
+    {{-- Botón guardar --}}
+    <div class="flex justify-end mt-4">
+        <button type="submit" class="btn-primary px-6 py-2 text-sm">
+            Guardar nota
+        </button>
+    </div>
+</form>
+@endif
         </div>
     </div>
 </div>
@@ -349,6 +349,66 @@ document.addEventListener('keydown', function(e) {
         const modal = document.getElementById('modal-notas');
         if (modal && !modal.classList.contains('hidden')) cerrarModalNotas();
     }
+});
+// ✅ INTERCEPTAR ENVÍO DEL FORMULARIO DE NOTAS
+document.getElementById('form-nueva-nota')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const citaId = document.getElementById('nota-cita-id').value;
+    const contenido = document.getElementById('nota-contenido').value;
+    const privada = document.getElementById('nota-privada').checked ? 1 : 0;
+    
+    if (!contenido || contenido.trim().length < 3) {
+        alert('⚠️ La nota debe tener al menos 3 caracteres');
+        return;
+    }
+    
+    console.log('📤 Guardando nota...', { citaId, contenido, privada });
+    
+    fetch('{{ route("notas.store") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+            id_cita_FK: citaId,
+            contenido: contenido,
+            privada: privada
+        })
+    })
+    .then(response => {
+        console.log('📥 Status:', response.status);
+        if (!response.ok) {
+            return response.json().then(err => { throw err; });
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('✅ Nota guardada:', data);
+        
+        // Limpiar formulario
+        document.getElementById('nota-contenido').value = '';
+        document.getElementById('nota-privada').checked = false;
+        
+        // Recargar notas
+        cargarNotas(citaId);
+        
+        // Mostrar notificación temporal
+        const notificacion = document.createElement('div');
+        notificacion.className = 'fixed top-20 left-1/2 transform -translate-x-1/2 z-50 bg-green-100 border-2 border-green-400 text-green-700 px-6 py-3 rounded-lg shadow-lg';
+        notificacion.textContent = '✅ Nota guardada correctamente';
+        document.body.appendChild(notificacion);
+        
+        setTimeout(() => {
+            notificacion.remove();
+        }, 2000);
+    })
+    .catch(error => {
+        console.error('❌ Error:', error);
+        alert('❌ Error al guardar la nota: ' + (error.message || 'Error desconocido'));
+    });
 });
 </script>
 @endsection

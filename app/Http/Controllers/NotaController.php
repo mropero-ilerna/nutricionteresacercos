@@ -9,21 +9,29 @@ use Illuminate\Support\Facades\Auth;
 class NotaController extends Controller
 {
     public function store(Request $request)
-    {
-        $request->validate([
-            'id_cita_FK' => 'required|exists:citas,id',
-            'contenido' => 'required|min:3',
-        ]);
+{
+    $request->validate([
+        'id_cita_FK' => 'required|exists:citas,id',
+        'contenido' => 'required|min:3',
+    ]);
 
-        Nota::create([
-            'id_cita_FK' => $request->id_cita_FK,
-            'id_profesional_FK' => Auth::id(),
-            'contenido' => $request->contenido,
-            'privada' => $request->has('privada'),
-        ]);
+    Nota::create([
+        'id_cita_FK' => $request->id_cita_FK,
+        'id_profesional_FK' => Auth::id(),
+        'contenido' => $request->contenido,
+        'privada' => $request->has('privada'),
+    ]);
 
-        return back()->with('success', 'Nota guardada correctamente.');
+    // Si es AJAX, devolver JSON
+    if ($request->expectsJson()) {
+        return response()->json([
+            'success' => true,
+            'message' => 'Nota guardada correctamente.'
+        ]);
     }
+
+    return back()->with('success', 'Nota guardada correctamente.');
+}
 
     public function destroy($id)
     {
