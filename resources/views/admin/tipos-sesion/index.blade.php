@@ -156,7 +156,7 @@ document.getElementById('form-tipo')?.addEventListener('submit', function(e) {
     const form = this;
     const method = document.getElementById('method-field').value || 'POST';
     
-    // ✅ EXTRAER SOLO LA RUTA RELATIVA de form.action
+    // Extraer solo la ruta relativa
     const urlObj = new URL(form.action);
     const url = urlObj.pathname + urlObj.search;
     
@@ -179,18 +179,24 @@ document.getElementById('form-tipo')?.addEventListener('submit', function(e) {
         },
         body: JSON.stringify(data)
     })
-    .then(response => {
+    .then(async response => {
         console.log('📥 Status:', response.status);
-        if (!response.ok) {
-            return response.text().then(text => {
-                console.error('❌ Error del servidor:', text);
-                try {
-                    return JSON.parse(text);
-                } catch {
-                    throw new Error('Error ' + response.status);
-                }
-            });
+        console.log('📥 Content-Type:', response.headers.get('content-type'));
+        
+        // Verificar si la respuesta es JSON
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            // No es JSON, probablemente HTML de error 500
+            const text = await response.text();
+            console.error('❌ Respuesta no es JSON:', text.substring(0, 200));
+            throw new Error('Error del servidor (500). Revisa los logs en Railway.');
         }
+        
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || 'Error ' + response.status);
+        }
+        
         return response.json();
     })
     .then(data => {
@@ -211,11 +217,11 @@ document.getElementById('form-tipo')?.addEventListener('submit', function(e) {
         console.error('❌ Error:', error);
         
         // Mostrar errores de validación si existen
-        let mensajeError = 'Error al guardar';
-        if (error.errors) {
-            mensajeError = Object.values(error.errors).flat().join(', ');
-        } else if (error.message) {
-            mensajeError = error.message;
+        let mensajeError = error.message || 'Error al guardar';
+        
+        // Si es error de secuencia (duplicate key)
+        if (mensajeError.includes('duplicate key') || mensajeError.includes('23505')) {
+            mensajeError = 'Error de base de datos. Intenta resetear las secuencias en Railway Console.';
         }
         
         alert('❌ ' + mensajeError);
