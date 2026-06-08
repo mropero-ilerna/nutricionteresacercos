@@ -34,14 +34,30 @@ class NotaController extends Controller
 }
 
     public function destroy($id)
-    {
-        $nota = Nota::findOrFail($id);
-        
-        if ($nota->id_profesional_FK !== Auth::id() && !Auth::user()->is_admin) {
-            return back()->with('error', 'No tienes permiso para eliminar esta nota.');
+{
+    $nota = Nota::findOrFail($id);
+    
+    if ($nota->id_profesional_FK !== Auth::id() && !Auth::user()->is_admin) {
+        // Si es AJAX, devolver JSON
+        if (request()->expectsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No tienes permiso para eliminar esta nota.'
+            ], 403);
         }
-        
-        $nota->delete();
-        return back()->with('success', 'Nota eliminada.');
+        return back()->with('error', 'No tienes permiso para eliminar esta nota.');
     }
+    
+    $nota->delete();
+    
+    // Si es AJAX, devolver JSON
+    if (request()->expectsJson()) {
+        return response()->json([
+            'success' => true,
+            'message' => 'Nota eliminada correctamente'
+        ]);
+    }
+    
+    return back()->with('success', 'Nota eliminada.');
+}
 }
