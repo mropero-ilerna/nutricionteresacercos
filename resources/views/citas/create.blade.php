@@ -396,7 +396,7 @@ function prepararYEnviar(e) {
     console.log('📤 Enviando datos:', data);
     
     // Enviar por AJAX
-    fetch('{{ route("citas.store") }}', {
+    fetch('/citas', {  // ← URL relativa sin dominio
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
